@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New review cycle form</title>
+<meta name="claude:search" content="Clickable mockup of the Performance Center New review cycle form. It first asks whether the cycle is calendar bound or employee tenure bound, then shows only the fields that apply, with help tooltips and a sample preview of who would launch. Looks like a navy and soft grey admin screen with rounded inputs. Also called a form prototype or UI spec.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: ATS360 admin shell, one modal that first asks the cycle type, then shows only that type's fields. */
+:root{
+  --navy:#17204a; --ink:#1c2340; --muted:#5d6585; --line:#dfe2ec;
+  --surface:#ffffff; --page:#eceef5; --field:#eef0f5; --accent:#3d3fdc; --accent-ink:#ffffff;
+  --good:#0d7a4f; --warn:#9a5b00; --warn-bg:#fff3d6;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --navy:#0f1535; --ink:#e8eafb; --muted:#a2a9c9; --line:#2d3558;
+  --surface:#1a2147; --page:#111733; --field:#252d57; --accent:#8c8eff; --accent-ink:#10153a;
+  --good:#5fd4a0; --warn:#f2c46a; --warn-bg:#3a3012; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --navy:#0f1535; --ink:#e8eafb; --muted:#a2a9c9; --line:#2d3558;
+  --surface:#1a2147; --page:#111733; --field:#252d57; --accent:#8c8eff; --accent-ink:#10153a;
+  --good:#5fd4a0; --warn:#f2c46a; --warn-bg:#3a3012; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);background:var(--page);color:var(--ink);font-size:14px;line-height:1.45}
+h1,h2,h3{text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <style>
+    .hero{background:var(--navy);color:#fff;padding:28px 24px 26px}
+    .hero-in{max-width:1040px;margin:0 auto;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+    .hero h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+    .hero p{margin:6px 0 0;color:#c4c9ea;max-width:60ch}
+    .btn{font:inherit;font-weight:600;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 18px;cursor:pointer}
+    .btn:hover{border-color:var(--accent)}
+    .btn.primary{background:#fff;color:var(--navy);border-color:#fff}
+    .btn.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .btn.dark:hover{filter:brightness(1.15)}
+    .btn:focus-visible,.tip:focus-visible,.opt:focus-visible,.chip:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  </style>
+  <div class="hero-in">
+    <div>
+      <h1>Review Cycles</h1>
+      <p>Cycles, templates, focus areas, manager groups and results configuration.</p>
+    </div>
+    <button class="btn primary" id="open-new" type="button">+ New cycle</button>
+  </div>
+</header>
+
+<main class="note-wrap">
+  <style>
+    .note-wrap{max-width:1040px;margin:20px auto;padding:0 16px}
+    .note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:16px 18px}
+    .note h2{font-size:15px;margin-bottom:6px}
+    .note ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+    .note li{margin:3px 0}
+  </style>
+  <section class="note" aria-label="About this mockup">
+    <h2>Mockup for [F-016]: simplify the review cycle form</h2>
+    <p style="margin:0;color:var(--muted)">Click <strong>+ New cycle</strong>. The form asks for the cycle type first, then shows only the fields that apply. Nothing here is saved, launched or sent. The preview uses sample employees.</p>
+    <ul>
+      <li><strong>Calendar bound:</strong> everyone is reviewed on the same dates. Same form as today, without the tenure rule.</li>
+      <li><strong>Employee tenure bound:</strong> each person is reviewed on their own date, counted from their Position History. No start, end, launch, due or recurrence fields.</li>
+      <li>Hover or tab to the <strong>i</strong> icons for help text.</li>
+    </ul>
+  </section>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+<style>
+  .overlay{position:fixed;inset:0;background:rgba(14,19,48,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .overlay[hidden]{display:none}
+  .modal{background:var(--surface);border-radius:22px;width:min(900px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .m-head{padding:22px 28px 10px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .m-head h2{font-size:21px;font-weight:700}
+  .m-head p{margin:4px 0 0;color:var(--muted)}
+  .x{border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+  .m-body{padding:6px 28px 20px;overflow-y:auto;min-height:0}
+  .m-foot{padding:14px 28px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .m-foot .spacer{flex:1}
+  .m-foot[hidden],#switcher[hidden],form[hidden],section[hidden]{display:none}
+</style>
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="m-head">
+    <div>
+      <h2 id="m-title">New review cycle</h2>
+      <p id="m-sub">Choose how this cycle decides when each review happens.</p>
+    </div>
+    <button class="x" type="button" id="close" aria-label="Close">&times;</button>
+  </div>
+
+  <div class="m-body" id="m-body">
+
+  <!-- STEP 1: choose type -->
+  <section id="step-type">
+    <style>
+      .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 4px}
+      @media (max-width:640px){.opts{grid-template-columns:1fr}}
+      .opt{text-align:left;font:inherit;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+      .opt:hover{border-color:var(--accent)}
+      .opt[aria-checked="true"]{border-color:var(--accent);background:var(--field)}
+      .opt svg{width:34px;height:34px;color:var(--accent)}
+      .opt h3{font-size:16px}
+      .opt p{margin:0;color:var(--muted)}
+      .opt .eg{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+    </style>
+    <div class="opts" role="radiogroup" aria-label="Cycle type">
+      <button type="button" class="opt" role="radio" aria-checked="false" data-type="calendar" id="opt-calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+        <h3>Calendar bound</h3>
+        <p>Everyone is reviewed on the same dates. You pick a start, an end, a launch day and a due day.</p>
+        <span class="eg">Example: annual review for all staff, launched on January 15.</span>
+      </button>
+      <button type="button" class="opt" role="radio" aria-checked="false" data-type="tenure" id="opt-tenure">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="16" r="3.5"/><path d="M18 14.3V16l1.2 1"/></svg>
+        <h3>Employee tenure bound</h3>
+        <p>Each person is reviewed on their own date, counted from their Position History. Set it once and it launches by itself.</p>
+        <span class="eg">Example: a review 3 months after each employee starts a new role.</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- STEP 2 shared: switcher -->
+  <div id="switcher" hidden>
+    <style>
+      .switch{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 14px;padding:10px 12px;background:var(--field);border-radius:14px}
+      .switch .lbl{color:var(--muted);font-weight:600;margin-right:4px}
+      .seg{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+      .seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    </style>
+    <div class="switch">
+      <span class="lbl">Cycle type</span>
+      <button type="button" class="seg" data-type="calendar" aria-pressed="false">Calendar bound</button>
+      <button type="button" class="seg" data-type="tenure" aria-pressed="false">Employee tenure bound</button>
+    </div>
+  </div>
+
+  <style>
+    .sec{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+    .sec:first-of-type{border-top:0;margin-top:6px;padding-top:0}
+    .sec h3{font-size:16px;font-weight:700;margin-bottom:2px}
+    .sec .hint{margin:0 0 10px;color:var(--muted);font-size:13px}
+    .grid{display:grid;gap:14px 16px}
+    .g2{grid-template-columns:1fr 1fr}
+    .g3{grid-template-columns:1fr 1fr 1fr}
+    @media (max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+    .f{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .f>label,.f>.lab{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+    .f>label small,.f>.lab small{font-weight:400;color:var(--muted)}
+    .req{color:#d33}
+    input[type=text],input[type=number],input[type=date],select{font:inherit;color:var(--ink);background:var(--field);border:1px solid transparent;border-radius:14px;padding:10px 14px;width:100%;min-width:0}
+    input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+    input:disabled,select:disabled{opacity:.5}
+    .checks{display:flex;gap:18px;flex-wrap:wrap}
+    .ck{display:flex;gap:8px;align-items:flex-start}
+    .ck input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent);flex:none}
+    .ck b{font-weight:600}
+    .ck span.d{display:block;color:var(--muted);font-size:12.5px}
+    .stack{display:flex;flex-direction:column;gap:12px}
+    .tip{flex:none;width:17px;height:17px;border-radius:50%;border:1px solid var(--muted);background:none;color:var(--muted);font:italic 600 11px/1 Georgia,serif;padding:0;cursor:help;display:inline-flex;align-items:center;justify-content:center}
+    .tip:hover{color:var(--accent);border-color:var(--accent)}
+    .box{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface)}
+    .box.soft{background:var(--field);border-color:transparent}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer}
+    .chip:hover{border-color:var(--accent);color:var(--accent)}
+    .rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .rule .w{width:84px}
+    .rule .wl{width:auto;min-width:150px;flex:1 1 200px}
+    .rule .t{color:var(--muted)}
+    .summary{margin-top:12px;background:var(--field);border-radius:12px;padding:10px 14px;font-weight:500}
+    details.adv{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--surface)}
+    details.adv summary{cursor:pointer;padding:13px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+    details.adv summary::-webkit-details-marker{display:none}
+    details.adv summary::before{content:"\25B8";color:var(--muted);transition:transform .15s}
+    details.adv[open] summary::before{transform:rotate(90deg)}
+    details.adv summary small{font-weight:400;color:var(--muted)}
+    details.adv .in{padding:2px 16px 16px}
+    .link{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;font-weight:600}
+    .pv{margin-top:12px}
+    .pv table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
+    .pv th{text-align:left;color:var(--muted);font-weight:600;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+    .pv td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+    .pv h4{margin:12px 0 2px;font-size:13px}
+    .pv .none{color:var(--muted);font-size:13px;margin:2px 0 8px}
+    .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+    .na{font-size:12.5px;color:var(--muted);margin:14px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px}
+    .rem{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .rem-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .rem-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .rem-row input{width:70px}.rem-row select{width:auto;min-width:130px}
+  </style>
+
+  <!-- ============ CALENDAR FORM ============ -->
+  <form id="form-calendar" hidden onsubmit="return false">
+    <div class="sec">
+      <div class="grid g2">
+        <div class="f"><label for="c-name">Cycle name <span class="req">*</span></label><input type="text" id="c-name" placeholder="Annual review 2027"></div>
+        <div class="f"><label for="c-template">Template <span class="req">*</span><button type="button" class="tip" data-tip="The review form people fill in. Questions and scoring are locked when the cycle launches." aria-label="About template">i</button></label>
+          <select id="c-template"><option value="">Select a template...</option><option>Employee Performance and Development</option><option>Quarterly Training Evidence Check-in</option><option>Monthly Check-in (notes)</option></select></div>
+        <div class="f"><label for="c-start">Start date <span class="req">*</span><button type="button" class="tip" data-tip="The first day of the period being reviewed. Everyone is reviewed for the same period." aria-label="About start date">i</button></label><input type="date" id="c-start"></div>
+        <div class="f"><label for="c-end">End date <span class="req">*</span><button type="button" class="tip" data-tip="The last day of the period being reviewed. It does not close the cycle." aria-label="About end date">i</button></label><input type="date" id="c-end"></div>
+      </div>
+      <div class="f" style="margin-top:14px"><span class="lab">Reviewer types <span class="req">*</span><button type="button" class="tip" data-tip="Who answers the review. At least one type is required." aria-label="About reviewer types">i</button></span>
+        <div class="checks">
+          <label class="ck"><input type="checkbox" id="c-rt-self"><b>Self</b></label>
+          <label class="ck"><input type="checkbox" id="c-rt-peer"><b>Peer</b></label>
+          <label class="ck"><input type="checkbox" id="c-rt-up"><b>Upward</b></label>
+          <label class="ck"><input type="checkbox" id="c-rt-mgr"><b>Manager</b></label>
+        </div></div>
+    </div>
+
+    <div class="sec">
+      <h3>Cycle details</h3>
+      <div class="grid g3">
+        <div class="f"><label for="c-type">Cycle type<button type="button" class="tip" data-tip="Labels the cycle for reports. Probation and Ad hoc cycles may be counted differently against the yearly cycle allowance." aria-label="About cycle type">i</button></label>
+          <select id="c-type"><option value="">Select...</option><option>Annual</option><option>Probation</option><option>Check-in</option><option>Ad Hoc</option></select></div>
+        <div class="f"><label for="c-launch">Launch date<button type="button" class="tip" data-tip="The day review tasks and emails go out to everyone in the cycle." aria-label="About launch date">i</button></label><input type="date" id="c-launch"></div>
+        <div class="f"><label for="c-due">Due date<button type="button" class="tip" data-tip="The day reviews are due. Reminders count back from this date." aria-label="About due date">i</button></label><input type="date" id="c-due"></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="f"><span class="lab">Employment types included</span>
+          <div class="checks"><label class="ck"><input type="checkbox" id="c-et-ft" checked><b>Full-time</b></label><label class="ck"><input type="checkbox" id="c-et-pt" checked><b>Part-time</b></label><label class="ck"><input type="checkbox" id="c-et-ct"><b>Contractors</b></label></div></div>
+        <div class="f"><label for="c-peers">Max peer reviewers per employee<button type="button" class="tip" data-tip="The most peers one employee can nominate. Only used when Peer is ticked." aria-label="About max peers">i</button></label><input type="number" id="c-peers" value="5" min="0"></div>
+        <div class="f"><label for="c-mgrgroup">Manager group override<button type="button" class="tip" data-tip="By default each review goes to the employee's own supervisor. Pick a group to send them to a fixed set of managers instead." aria-label="About manager group override">i</button></label>
+          <select id="c-mgrgroup"><option>Use each employee's profile assignment</option><option>Leadership group</option></select></div>
+      </div>
+      <div class="stack" style="margin-top:14px">
+        <label class="ck"><input type="checkbox" id="c-contrib"><span><b>Include contributing cycle scores</b><span class="d">Past cycle scores are attached manually to the evidence of this cycle.</span></span></label>
+        <label class="ck"><input type="checkbox" id="c-meeting"><span><b>Schedule review meeting on close</b><span class="d">Booking links go to all participants when the cycle closes.</span></span></label>
+        <label class="ck"><input type="checkbox" id="c-pause"><span><b>Pause promotion eligibility during leave</b><span class="d">Time on leave does not count toward promotion eligibility for this cycle.</span></span></label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Results config for this cycle</h3>
+      <div class="grid g3">
+        <div class="f"><label for="c-release">Release mode<button type="button" class="tip" data-tip="When employees can see their results. Uses the organization default unless you change it here." aria-label="About release mode">i</button></label>
+          <select id="c-release"><option>Use the org default</option><option>Auto-release on cycle close</option><option>HR releases manually</option></select></div>
+        <div class="f"><label for="c-zeros">Auto-submit with zeros<button type="button" class="tip" data-tip="When the cycle closes, reviews nobody submitted are submitted with zero scores." aria-label="About auto-submit with zeros">i</button></label>
+          <select id="c-zeros"><option>Use the org default</option><option>On</option><option>Off</option></select></div>
+        <div class="f"><label for="c-deduct">Non-submission deduction<button type="button" class="tip" data-tip="Lowers the score of someone who did not submit a review they owed." aria-label="About non-submission deduction">i</button></label>
+          <select id="c-deduct"><option>Use the org default</option><option>On</option><option>Off</option></select></div>
+      </div>
+      <div class="stack" style="margin-top:14px">
+        <label class="ck"><input type="checkbox" id="c-promo"><b>Promotion-eligible cycle</b></label>
+        <label class="ck"><input type="checkbox" id="c-anon" checked><span><b>Anonymous peer feedback</b><span class="d">Peer reviewers are not identified to the person reviewed.</span></span></label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Recurrence</h3>
+      <div class="grid g3">
+        <div class="f"><label for="c-interval">Interval<button type="button" class="tip" data-tip="How often the whole cycle repeats for everyone on one shared date." aria-label="About interval">i</button></label>
+          <select id="c-interval"><option>One-Time</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Semiannually</option><option>Annually</option></select></div>
+        <div class="f"><label for="c-next">Next launch date</label><input type="date" id="c-next"></div>
+        <div class="f"><label for="c-hrnotice">HR notice days<button type="button" class="tip" data-tip="HR gets a heads-up email this many days before each launch." aria-label="About HR notice days">i</button></label><input type="number" id="c-hrnotice" value="3" min="0"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Participant rules</h3>
+      <div class="grid g2">
+        <div class="f"><label for="c-include">Include</label><select id="c-include"><option>All employees</option><option>Selected employees</option><option>By department</option></select></div>
+        <div class="f"><label for="c-mintenure">Min. tenure days<button type="button" class="tip" data-tip="Employees with fewer days since their hire date are left out." aria-label="About minimum tenure days">i</button></label><input type="number" id="c-mintenure" value="90" min="0"></div>
+        <div class="f"><label for="c-join">Mid-cycle join<button type="button" class="tip" data-tip="What happens to someone hired after the cycle launched." aria-label="About mid-cycle join">i</button></label><select id="c-join"><option>Wait for next cycle</option><option>Add right away</option></select></div>
+        <div class="f"><label for="c-depart">Mid-cycle departure<button type="button" class="tip" data-tip="What happens to open reviews when someone leaves. Cancel reviews removes them from every to-do list." aria-label="About mid-cycle departure">i</button></label><select id="c-depart"><option>Cancel reviews</option><option>Keep reviews open</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Reminder rules</h3>
+      <p class="hint">Reminders go to people who have not yet submitted.</p>
+      <div class="rem-list" id="c-rem-list"></div>
+      <div style="margin-top:8px"><button type="button" class="chip" data-addrem="c-rem-list">+ Add reminder rule</button></div>
+    </div>
+  </form>
+
+  <!-- ============ TENURE FORM ============ -->
+  <form id="form-tenure" hidden onsubmit="return false">
+    <div class="sec">
+      <div class="grid g2">
+        <div class="f"><label for="t-name">Cycle name <span class="req">*</span></label><input type="text" id="t-name" placeholder="Mid probation (3 months)"></div>
+        <div class="f"><label for="t-template">Template <span class="req">*</span><button type="button" class="tip" data-tip="The review form people fill in. Questions and scoring are locked at launch. Each review uses the template as it was when that review was created." aria-label="About template">i</button></label>
+          <select id="t-template"><option value="">Select a template...</option><option>Employee Performance and Development</option><option>Mid-probation Review</option><option>Monthly Check-in (notes)</option></select></div>
+      </div>
+      <div class="f" style="margin-top:14px"><span class="lab">Reviewer types <span class="req">*</span></span>
+        <div class="checks">
+          <label class="ck"><input type="checkbox" id="t-rt-self" checked><b>Self</b></label>
+          <label class="ck"><input type="checkbox" id="t-rt-peer"><b>Peer</b></label>
+          <label class="ck"><input type="checkbox" id="t-rt-up"><b>Upward</b></label>
+          <label class="ck"><input type="checkbox" id="t-rt-mgr" checked><b>Manager</b></label>
+        </div></div>
+      <div class="f" style="margin-top:14px"><span class="lab">Employment types included</span>
+        <div class="checks"><label class="ck"><input type="checkbox" id="t-et-ft" checked><b>Full-time</b></label><label class="ck"><input type="checkbox" id="t-et-pt" checked><b>Part-time</b></label><label class="ck"><input type="checkbox" id="t-et-ct"><b>Contractors</b></label></div></div>
+    </div>
+
+    <div class="sec">
+      <h3>When is each review due?</h3>
+      <p class="hint">Each employee's review is created on their own date, counted from a date on their record. A new Position History row restarts the clock.</p>
+      <div class="chips" aria-label="Quick setups">
+        <button type="button" class="chip" data-preset="mid">3 months after mid-probation</button>
+        <button type="button" class="chip" data-preset="grad">End of trial (6 months)</button>
+        <button type="button" class="chip" data-preset="annual">Annual after the trial</button>
+      </div>
+      <div class="box">
+        <div class="rule">
+          <span class="t">Due</span>
+          <input type="number" class="w" id="t-first" value="0" min="-60" max="120" aria-label="Months after the date">
+          <span class="t">months after</span>
+          <select class="wl" id="t-anchor" aria-label="Count from">
+            <option value="mid">Position History: mid-probation date</option>
+            <option value="grad">Position History: graduation date</option>
+            <option value="start">Position History: start date</option>
+            <option value="hire">Hire date</option>
+          </select>
+          <button type="button" class="tip" data-tip="Count from: the date on the employee's record that starts the clock. Position History dates come from the employee's latest row. 0 months means due on that date. A negative number means before it." aria-label="About the due date rule">i</button>
+        </div>
+        <div class="rule" style="margin-top:12px">
+          <span class="t">Repeat</span>
+          <select id="t-repeat" style="width:auto" aria-label="Repeat">
+            <option value="0">Once</option><option value="12">Every 12 months</option><option value="6">Every 6 months</option><option value="3">Every 3 months</option><option value="1">Every month</option>
+          </select>
+          <button type="button" class="tip" data-tip="Once: one review per Position History row. Every 12 months: the same review comes back each year after the first one, for as long as the row is the latest." aria-label="About repeat">i</button>
+          <span class="t" style="margin-left:10px">Send</span>
+          <input type="number" class="w" id="t-lead" value="0" min="0" max="365" aria-label="Days before it is due">
+          <span class="t">days before it is due</span>
+          <button type="button" class="tip" data-tip="The review is sent to the reviewers this many days before its due date. 0 sends it on the due date." aria-label="About send days before">i</button>
+        </div>
+        <div class="summary" id="t-summary" aria-live="polite"></div>
+      </div>
+      <p class="na">Not needed here: start and end dates, launch and due dates, recurrence and minimum tenure. Each review gets its own dates from the rule above.</p>
+    </div>
+
+    <div class="sec">
+      <h3>Preview who would launch</h3>
+      <p class="hint">Checks the rule against sample employees as of a date. It creates nothing.</p>
+      <div class="rule">
+        <span class="t">Preview as of</span>
+        <input type="date" id="t-asof" value="2026-12-21" style="width:auto" aria-label="Preview as of">
+        <button type="button" class="btn dark" id="t-preview">Preview who would launch</button>
+        <button type="button" class="tip" data-tip="Pick any date to see who would launch that day and in the 60 days after. Use it to walk an employee through their career." aria-label="About preview as of">i</button>
+      </div>
+      <div class="pv" id="t-pv" aria-live="polite"></div>
+    </div>
+
+    <div class="sec">
+      <h3>Results</h3>
+      <div class="grid g3">
+        <div class="f"><label for="t-release">Release mode<button type="button" class="tip" data-tip="When employees can see their results." aria-label="About release mode">i</button></label>
+          <select id="t-release"><option>Use the org default</option><option>Auto-release on cycle close</option><option>HR releases manually</option></select></div>
+        <div class="f"><label for="t-zeros">Auto-submit with zeros<button type="button" class="tip" data-tip="Reviews nobody submitted are submitted with zero scores once they close." aria-label="About auto-submit with zeros">i</button></label>
+          <select id="t-zeros"><option>Use the org default</option><option>On</option><option>Off</option></select></div>
+        <div class="f"><label for="t-deduct">Non-submission deduction<button type="button" class="tip" data-tip="Lowers the score of someone who did not submit a review they owed." aria-label="About non-submission deduction">i</button></label>
+          <select id="t-deduct"><option>Use the org default</option><option>On</option><option>Off</option></select></div>
+      </div>
+      <div class="stack" style="margin-top:14px">
+        <label class="ck"><input type="checkbox" id="t-notes"><span><b>Notes only, no score</b><span class="d">Nothing is scored, no zeros, no deduction. A review nobody writes closes without penalty.</span></span></label>
+        <label class="ck"><input type="checkbox" id="t-keepdates"><span><b>Keep the review dates on the employee</b><span class="d">The daily run sets Next Review Date from this rule and overwrites hand edits. Last Review Date is set when the manager submits. Not for notes-only.</span></span></label>
+        <label class="ck"><input type="checkbox" id="t-late"><span><b>Send late when the date is entered late</b><span class="d">If the send date has passed but the due date has not, the review goes out at once with the original due date. Otherwise a missed launch is caught up for 7 days only.</span></span></label>
+        <label class="ck"><input type="checkbox" id="t-anon" checked><span><b>Anonymous peer feedback</b><span class="d">Peer reviewers are not identified to the person reviewed.</span></span></label>
+        <label class="ck"><input type="checkbox" id="t-promo"><b>Promotion-eligible cycle</b></label>
+        <label class="ck"><input type="checkbox" id="t-meeting"><span><b>Schedule review meeting when each review closes</b></span></label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>People who leave or change supervisor</h3>
+      <div class="grid g2">
+        <div class="f"><label for="t-depart">Employee leaves<button type="button" class="tip" data-tip="What happens to an open review when the employee leaves. Cancel reviews removes it from every to-do list right away." aria-label="About employee leaves">i</button></label><select id="t-depart"><option>Cancel reviews</option><option>Keep reviews open</option></select></div>
+        <div class="f"><label for="t-supchg">Supervisor changed recently<button type="button" class="tip" data-tip="If the supervisor changed in the last few days, for example a leave swap, HR gets a flag before the review is sent." aria-label="About supervisor change">i</button></label><select id="t-supchg"><option>Flag to HR before sending</option><option>Use the new supervisor</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Reminder rules</h3>
+      <p class="hint">Each review is reminded from its own due date.</p>
+      <div class="rem-list" id="t-rem-list"></div>
+      <div style="margin-top:8px"><button type="button" class="chip" data-addrem="t-rem-list">+ Add reminder rule</button></div>
+    </div>
+
+    <div class="sec">
+      <details class="adv">
+        <summary>Advanced <small>Defaults are right for most cycles</small></summary>
+        <div class="in">
+          <div class="grid g2">
+            <div class="f"><label for="t-fb1">If the date is empty, use<button type="button" class="tip" data-tip="A second date to count from when the first is empty. Leave on None so an employee without the date is skipped and listed for HR." aria-label="About fallback date">i</button></label>
+              <select id="t-fb1"><option>None</option><option>Position History: start date</option><option>Hire date</option></select></div>
+            <div class="f"><label for="t-fb2">If still empty, use</label>
+              <select id="t-fb2"><option>None</option><option>Position History: start date</option><option>Hire date</option></select></div>
+            <div class="f"><label for="t-from">Start from<button type="button" class="tip" data-tip="Ignore any review whose send date is before this day. Use it to avoid a backlog on the first run." aria-label="About start from">i</button></label><input type="date" id="t-from"></div>
+            <div class="f"><label for="t-stop">Stop<button type="button" class="tip" data-tip="When a repeating rule ends for an employee." aria-label="About stop">i</button></label>
+              <select id="t-stop"><option>Never</option><option>After a number of repeats</option><option>At a milestone date</option></select></div>
+            <div class="f"><label for="t-mintenure">Minimum tenure, days<button type="button" class="tip" data-tip="Skip employees with fewer days since their hire date. 0 means no minimum. For probation reviews keep it at 0." aria-label="About minimum tenure">i</button></label><input type="number" id="t-mintenure" value="0" min="0"></div>
+            <div class="f"><label for="t-within">Anchor reached within, days<button type="button" class="tip" data-tip="Only create the review if the date was reached within this many days. 0 means any." aria-label="About anchor reached within">i</button></label><input type="number" id="t-within" value="0" min="0"></div>
+            <div class="f"><label for="t-hrnotice">HR notice days<button type="button" class="tip" data-tip="HR gets a heads-up email this many days before a review is sent." aria-label="About HR notice days">i</button></label><input type="number" id="t-hrnotice" value="3" min="0"></div>
+            <div class="f"><label for="t-status">Employee status<button type="button" class="tip" data-tip="Limit the cycle to certain statuses. Empty means all." aria-label="About employee status">i</button></label><select id="t-status"><option>All</option><option>Active only</option></select></div>
+            <div class="f"><label for="t-jobs">Job titles<button type="button" class="tip" data-tip="Comma separated. Empty means all job titles." aria-label="About job titles">i</button></label><input type="text" id="t-jobs" placeholder="Empty = all"></div>
+            <div class="f"><label for="t-loc">Location</label><select id="t-loc"><option>All</option></select></div>
+            <div class="f"><label for="t-class">Class</label><select id="t-class"><option>All</option></select></div>
+            <div class="f"><label for="t-sub">Subsidiary</label><select id="t-sub"><option>All</option></select></div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </form>
+
+  </div><!-- /m-body -->
+
+  <div class="m-foot" id="m-foot" hidden>
+    <button class="btn" type="button" data-toast="Saved as draft (mockup only).">Save as draft</button>
+    <button class="btn dark" type="button" id="launch">Launch cycle</button>
+    <span class="spacer"></span>
+    <button class="btn" type="button" id="cancel">Cancel</button>
+  </div>
+  <div class="m-foot" id="m-foot-type">
+    <span style="color:var(--muted)" id="type-help">Pick one to continue.</span>
+    <span class="spacer"></span>
+    <button class="btn" type="button" id="cancel2">Cancel</button>
+    <button class="btn dark" type="button" id="continue" disabled>Continue</button>
+  </div>
+</div>
+</div>
+
+<div id="tipbox" role="tooltip" hidden>
+  <style>
+    #tipbox{position:fixed;z-index:50;max-width:280px;background:var(--navy);color:#fff;font-size:12.5px;line-height:1.4;padding:9px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none}
+    #tipbox[hidden]{display:none}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  </style>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var overlay=$('overlay'), type=null;
+
+  /* ---------- date helpers ---------- */
+  function parse(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function addMonths(d,n){var day=d.getDate(),r=new Date(d.getFullYear(),d.getMonth()+n,1),last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(day,last));return r}
+  function addDays(d,n){var r=new Date(d);r.setDate(r.getDate()+n);return r}
+
+  /* ---------- toast ---------- */
+  var toastT;
+  function toast(msg){
+    var old=document.querySelector('.toast'); if(old) old.remove();
+    var t=document.createElement('div'); t.className='toast'; t.textContent=msg; t.setAttribute('role','status');
+    document.body.appendChild(t); clearTimeout(toastT); toastT=setTimeout(function(){t.remove()},2600);
+  }
+
+  /* ---------- open / close / type ---------- */
+  function open(){
+    overlay.hidden=false; setType(null);
+  }
+  function close(){overlay.hidden=true}
+  function setType(t){
+    type=t;
+    var chosen=!!t;
+    $('step-type').hidden=false;
+    ['calendar','tenure'].forEach(function(k){
+      var o=$('opt-'+k); o.setAttribute('aria-checked', String(type===k));
+    });
+    $('continue').disabled=!type;
+    $('type-help').textContent=type?(type==='calendar'?'Calendar bound: everyone on the same dates.':'Employee tenure bound: each person on their own date.'):'Pick one to continue.';
+  }
+  function showForm(t){
+    type=t;
+    $('step-type').hidden=true; $('m-foot-type').hidden=true; $('m-foot').hidden=false; $('switcher').hidden=false;
+    $('form-calendar').hidden=(t!=='calendar'); $('form-tenure').hidden=(t!=='tenure');
+    document.querySelectorAll('.seg').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.type===t))});
+    $('m-sub').textContent = t==='calendar'
+      ? 'Everyone is reviewed on the same dates. Set the period, launch day and due day.'
+      : 'Each person is reviewed on their own date. Set the rule once and it launches by itself.';
+    $('launch').textContent = t==='calendar' ? 'Launch cycle' : 'Launch cycle';
+    $('m-body').scrollTop=0;
+    if(t==='tenure'){renderSummary(); runPreview();}
+  }
+  function backToType(){
+    $('step-type').hidden=false; $('m-foot-type').hidden=false; $('m-foot').hidden=true; $('switcher').hidden=true;
+    $('form-calendar').hidden=true; $('form-tenure').hidden=true;
+    $('m-sub').textContent='Choose how this cycle decides when each review happens.';
+    setType(type);
+  }
+
+  $('open-new').addEventListener('click',function(){
+    open();
+    $('m-foot-type').hidden=false; $('m-foot').hidden=true; $('switcher').hidden=true;
+    $('step-type').hidden=false; $('form-calendar').hidden=true; $('form-tenure').hidden=true;
+    $('m-sub').textContent='Choose how this cycle decides when each review happens.';
+  });
+  ['close','cancel','cancel2'].forEach(function(id){$(id).addEventListener('click',close)});
+  overlay.addEventListener('click',function(e){if(e.target===overlay)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden)close()});
+  document.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){setType(b.dataset.type)});
+    b.addEventListener('dblclick',function(){showForm(b.dataset.type)});
+  });
+  $('continue').addEventListener('click',function(){if(type)showForm(type)});
+  document.querySelectorAll('.seg').forEach(function(b){b.addEventListener('click',function(){showForm(b.dataset.type)})});
+  document.querySelectorAll('[data-toast]').forEach(function(b){b.addEventListener('click',function(){toast(b.dataset.toast)})});
+  $('launch').addEventListener('click',function(){
+    toast(type==='tenure'?'Mockup only. Nothing is launched. The daily run would create each review on its own date.':'Mockup only. Nothing is launched.');
+  });
+
+  /* ---------- tooltips ---------- */
+  var tipbox=$('tipbox'), tipOwner=null;
+  function showTip(el){
+    tipOwner=el; tipbox.textContent=el.dataset.tip; tipbox.hidden=false;
+    var r=el.getBoundingClientRect(), tb=tipbox.getBoundingClientRect();
+    var left=Math.min(Math.max(8,r.left+r.width/2-tb.width/2),window.innerWidth-tb.width-8);
+    var top=r.top-tb.height-8; if(top<8) top=r.bottom+8;
+    tipbox.style.left=left+'px'; tipbox.style.top=top+'px';
+    el.setAttribute('aria-describedby','tipbox');
+  }
+  function hideTip(){tipbox.hidden=true; if(tipOwner){tipOwner.removeAttribute('aria-describedby');tipOwner=null}}
+  document.addEventListener('mouseover',function(e){var t=e.target.closest&&e.target.closest('.tip'); if(t) showTip(t)});
+  document.addEventListener('mouseout',function(e){if(e.target.closest&&e.target.closest('.tip')) hideTip()});
+  document.addEventListener('focusin',function(e){var t=e.target.closest&&e.target.closest('.tip'); if(t) showTip(t)});
+  document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('.tip')) hideTip()});
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.tip'); if(t){e.preventDefault(); tipOwner===t&&!tipbox.hidden?hideTip():showTip(t)} else hideTip()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hideTip()});
+  window.addEventListener('scroll',hideTip,true);
+
+  /* ---------- reminder rules ---------- */
+  var remCount=0;
+  document.querySelectorAll('[data-addrem]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var list=$(b.dataset.addrem), n=++remCount, row=document.createElement('div'); row.className='rem-row';
+      var isT=b.dataset.addrem.indexOf('t-')===0;
+      row.innerHTML='<input type="number" id="rem-'+n+'-days" value="7" min="0" aria-label="Days">'+
+        '<select id="rem-'+n+'-dir" aria-label="Direction"><option>before</option><option>after</option></select>'+
+        '<select id="rem-'+n+'-ev" aria-label="Event"><option>'+(isT?'review due date':'cycle end')+'</option><option>launch</option></select>'+
+        '<select id="rem-'+n+'-rcp" aria-label="Recipients"><option>Reviewers who have not submitted</option><option>Employee</option><option>Supervisor</option><option>HR</option></select>'+
+        '<button type="button" class="link" aria-label="Remove rule">Remove</button>';
+      row.querySelector('button').addEventListener('click',function(){row.remove()});
+      list.appendChild(row);
+    });
+  });
+
+  /* ---------- tenure rule: summary ---------- */
+  var anchorLabel={mid:'mid-probation date',grad:'graduation date',start:'position start date',hire:'hire date'};
+  function renderSummary(){
+    var first=parseInt($('t-first').value||'0',10), rep=parseInt($('t-repeat').value,10), lead=parseInt($('t-lead').value||'0',10), a=$('t-anchor').value;
+    var when = first===0 ? 'on the '+anchorLabel[a]
+      : (first>0 ? first+' month'+(first===1?'':'s')+' after the '+anchorLabel[a] : Math.abs(first)+' month'+(first===-1?'':'s')+' before the '+anchorLabel[a]);
+    var rp = rep===0 ? ', once' : ', then every '+rep+' month'+(rep===1?'':'s');
+    var sd = lead===0 ? 'on its due date' : lead+' day'+(lead===1?'':'s')+' before it is due';
+    $('t-summary').textContent='Each review is due '+when+rp+'. It is sent '+sd+'. The same rule runs again after each new Position History row.';
+  }
+  ['t-first','t-anchor','t-repeat','t-lead'].forEach(function(id){
+    $(id).addEventListener('input',function(){renderSummary(); runPreview()});
+    $(id).addEventListener('change',function(){renderSummary(); runPreview()});
+  });
+  $('t-asof').addEventListener('change',runPreview);
+  $('t-preview').addEventListener('click',runPreview);
+
+  var presets={
+    mid:{name:'Mid probation (3 months)',anchor:'mid',first:0,rep:0,lead:0},
+    grad:{name:'End of trial (6 months)',anchor:'grad',first:0,rep:0,lead:0},
+    annual:{name:'Annual review',anchor:'grad',first:12,rep:12,lead:0}
+  };
+  document.querySelectorAll('[data-preset]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=presets[b.dataset.preset];
+      $('t-anchor').value=p.anchor; $('t-first').value=p.first; $('t-repeat').value=String(p.rep); $('t-lead').value=p.lead;
+      if(!$('t-name').value.trim()) $('t-name').value=p.name;
+      renderSummary(); runPreview(); toast('Rule filled in. Change any value you need.');
+    });
+  });
+
+  /* notes-only turns off keep-dates */
+  $('t-notes').addEventListener('change',function(){
+    var k=$('t-keepdates'); if(this.checked){k.checked=false;k.disabled=true}else{k.disabled=false}
+  });
+
+  /* ---------- sample preview ---------- */
+  var people=[
+    {n:'Kevin Minion',start:'2026-09-21',hire:'2016-12-16'},
+    {n:'Stuart Minion',start:'2026-06-21',hire:'2026-12-16'},
+    {n:'Dawn Chang',start:'2026-11-17',hire:'2026-11-17'},
+    {n:'Jordan Reyes',start:'2025-06-21',hire:'2025-06-21'},
+    {n:'Sam Okafor',start:'2024-03-04',hire:'2024-03-04'},
+    {n:'Poppy Fields',start:null,hire:null}
+  ];
+  function anchorOf(p,a){
+    if(a==='hire') return p.hire?parse(p.hire):null;
+    if(!p.start) return null;
+    var s=parse(p.start);
+    return a==='mid'?addMonths(s,3):a==='grad'?addMonths(s,6):s;
+  }
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function runPreview(){
+    var out=$('t-pv'); if(!out) return;
+    var asofStr=$('t-asof').value; if(!asofStr){out.innerHTML='<p class="none">Pick a date to preview.</p>';return}
+    var asof=parse(asofStr), a=$('t-anchor').value;
+    var first=parseInt($('t-first').value||'0',10), rep=parseInt($('t-repeat').value,10), lead=parseInt($('t-lead').value||'0',10);
+    var today=[],soon=[],skipped=[],horizon=addDays(asof,60);
+    people.forEach(function(p){
+      var anc=anchorOf(p,a);
+      if(!anc){skipped.push(p);return}
+      var base=addMonths(anc,first), hit=null, next=null;
+      for(var k=0;k<(rep===0?1:80);k++){
+        var due=rep===0?base:addMonths(base,k*rep), sent=addDays(due,-lead);
+        if(iso(sent)===iso(asof)){hit={sent:sent,due:due};break}
+        if(sent>asof&&sent<=horizon){next={sent:sent,due:due};break}
+        if(sent>horizon) break;
+      }
+      if(hit) today.push({p:p,anc:anc,r:hit}); else if(next) soon.push({p:p,anc:anc,r:next});
+    });
+    function table(rows){
+      var h='<table><thead><tr><th>Employee</th><th>Sent</th><th>Due</th><th>Anchor</th></tr></thead><tbody>';
+      rows.forEach(function(x){h+='<tr><td>'+esc(x.p.n)+'</td><td>'+iso(x.r.sent)+'</td><td>'+iso(x.r.due)+'</td><td>'+iso(x.anc)+' <span style="color:var(--muted)">('+a+')</span></td></tr>'});
+      return h+'</tbody></table>';
+    }
+    var html='<p style="margin:0 0 4px"><strong>'+people.length+' sample employees</strong> checked as of <strong>'+asofStr+'</strong>:</p>';
+    html+='<h4>Launch that day ('+today.length+')</h4>'+(today.length?table(today):'<p class="none">No one is sent on this date.</p>');
+    html+='<h4>Launching in the next 60 days ('+soon.length+')</h4>'+(soon.length?table(soon):'<p class="none">No one else in the next 60 days.</p>');
+    html+='<h4>Skipped ('+skipped.length+')</h4>';
+    if(skipped.length){html+='<table><thead><tr><th>Employee</th><th>Why</th></tr></thead><tbody>'+skipped.map(function(p){return '<tr><td>'+esc(p.n)+'</td><td><span class="tag">no anchor date</span> Listed for HR to fix</td></tr>'}).join('')+'</tbody></table>'}
+    else html+='<p class="none">No one skipped.</p>';
+    html+='<p class="none">Past dates are not backfilled. Sample data only.</p>';
+    out.innerHTML=html;
+  }
+
+  renderSummary();
+  /* open on load so the first frame shows the type question */
+  $('open-new').click();
+})();
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
